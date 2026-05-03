@@ -1,0 +1,86 @@
+[
+  {
+    "name": "quick mode baseline BR employee",
+    "inputs": {
+      "salary": 60000,
+      "workerType": "employee",
+      "country": "BR",
+      "minutesPerTask": 10,
+      "productiveHours": 1700,
+      "agentCostDirect": 1.5,
+      "pctReview": 0.2,
+      "reviewMinutesPerTask": 5,
+      "errorsObserved": 4,
+      "sampleSize": 40,
+      "failureLoss": 200,
+      "reversibility": 0.7,
+      "monthlyVolume": 5000,
+      "reviewCapacityMonthly": 1500,
+      "waitingCostPerTask": 0
+    },
+    "outputs": {
+      "che_t": 11.764705882352942,
+      "ca_t": 1.5,
+      "cv_t": 1.1764705882352942,
+      "cfe_t": 7.142857142857143,
+      "cg_t": 0,
+      "iar": 1.198117244330338
+    }
+  },
+  {
+    "name": "high review pressure with bottleneck",
+    "inputs": {
+      "salary": 60000,
+      "workerType": "employee",
+      "country": "BR",
+      "minutesPerTask": 15,
+      "productiveHours": 1700,
+      "agentCostDirect": 35.294117647058826,
+      "pctReview": 1,
+      "reviewMinutesPerTask": 15,
+      "errorsObserved": 0,
+      "sampleSize": 100,
+      "failureLoss": 0,
+      "reversibility": 1,
+      "monthlyVolume": 2000,
+      "reviewCapacityMonthly": 1000,
+      "waitingCostPerTask": 10
+    },
+    "outputs": {
+      "che_t": 17.647058823529413,
+      "ca_t": 35.294117647058826,
+      "cv_t": 17.647058823529413,
+      "cfe_t": 0,
+      "cg_t": 5,
+      "iar": 0.30456852791878175
+    }
+  },
+  {
+    "name": "pj worker with low agent cost",
+    "inputs": {
+      "salary": 120000,
+      "workerType": "pj",
+      "country": "BR",
+      "minutesPerTask": 30,
+      "productiveHours": 1700,
+      "agentCostDirect": 3,
+      "pctReview": 0.1,
+      "reviewMinutesPerTask": 8,
+      "errorsObserved": 2,
+      "sampleSize": 50,
+      "failureLoss": 100,
+      "reversibility": 0.9,
+      "monthlyVolume": 1000,
+      "reviewCapacityMonthly": 300,
+      "waitingCostPerTask": 2
+    },
+    "outputs": {
+      "che_t": 35.294117647058826,
+      "ca_t": 3,
+      "cv_t": 0.9411764705882354,
+      "cfe_t": 0.5769230769230768,
+      "cg_t": 0,
+      "iar": 7.811717576364548
+    }
+  }
+]
