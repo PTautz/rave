@@ -1,7 +1,9 @@
 import { getErrorPosterior } from './core/bayesian.js';
 import { classifyDecision } from './core/decision.js';
 import { calcCA_t, calcCFE_t, calcCG_t, calcCHE_t, calcCV_t, calcIAR } from './core/formulas.js';
-import { bindForm, applyFilledState, readFormValues } from './ui/form-binding.js';
+import { initializeAccessibility } from './ui/accessibility.js';
+import { applyFilledState, bindForm, readFormValues, resetForm } from './ui/form-binding.js';
+import { initializeContextHelp } from './ui/context-help.js';
 import { applyMode } from './ui/modes.js';
 import {
   renderErrorStats,
@@ -31,28 +33,28 @@ function buildGovernanceNotes(values) {
   if (values.severity === 'S3') {
     notes.push({
       type: 'warn',
-      message: 'S3: revisao humana obrigatoria nos casos de alto impacto.'
+      message: 'S3: revisão humana obrigatória nos casos de alto impacto.'
     });
   }
 
   if (values.workerType !== 'employee') {
     notes.push({
       type: 'info',
-      message: `Vinculo ${values.workerType}: sem encargos trabalhistas. Multiplicador = 1.0.`
+      message: `Vínculo ${values.workerType}: sem encargos trabalhistas. Multiplicador = 1.0.`
     });
   }
 
   if (values.errorsObserved > 0 && values.sampleSize < 30) {
     notes.push({
       type: 'warn',
-      message: 'Amostra pequena (n<30): a incerteza sobre taxa de erro e alta. Amplie o piloto.'
+      message: 'Amostra pequena (n<30): a incerteza sobre taxa de erro é alta. Amplie o piloto.'
     });
   }
 
   if (values.agentSource === 'unknown') {
     notes.push({
       type: 'warn',
-      message: 'Custo do agente marcado como desconhecido: a incerteza operacional ainda e alta.'
+      message: 'Custo do agente marcado como desconhecido: a incerteza operacional ainda é alta.'
     });
   }
 
@@ -60,7 +62,7 @@ function buildGovernanceNotes(values) {
     notes.push({
       type: 'info',
       message:
-        'Os campos de Erlang C ja estao expostos na interface; a aproximacao linear de gargalo continua ativa nesta versao do frontend.'
+        'Os campos de Erlang C já estão expostos na interface; a aproximação linear de gargalo continua ativa nesta versão do frontend.'
     });
   }
 
@@ -79,13 +81,14 @@ function updateErrorStats() {
     posteriorRate: posterior.mean,
     std: posterior.std,
     confidenceLabel:
-      values.sampleSize >= 100 ? 'Alta' : values.sampleSize >= 40 ? 'Media' : 'Baixa'
+      values.sampleSize >= 100 ? 'Alta' : values.sampleSize >= 40 ? 'Média' : 'Baixa'
   });
 }
 
 function recalculate() {
   const values = readFormValues(document, state);
   state.country = values.country;
+  applyFilledState(document);
 
   updateErrorStats();
 
@@ -164,11 +167,46 @@ function copyYaml() {
   });
 }
 
+window.setMode = (mode) => {
+  applyMode(document, state, mode);
+  recalculate();
+};
+
+window.setSeverity = (severity) => {
+  applySeverity(document, state, severity);
+  recalculate();
+};
+
+window.setWorkerType = (workerType) => {
+  applyWorkerType(document, state, workerType);
+  recalculate();
+};
+
+window.updateErrorCalc = () => {
+  updateErrorStats();
+};
+
+window.calculate = () => {
+  recalculate();
+};
+
+window.copyYaml = () => {
+  copyYaml();
+};
+
+window.resetForm = () => {
+  resetForm(document, state, {
+    applyMode,
+    applySeverity,
+    applyWorkerType,
+    recalculate
+  });
+};
+
 applyWorkerType(document, state, 'employee');
 applySeverity(document, state, 'S2');
 applyMode(document, state, 'rapido');
-applyFilledState(document);
-
+initializeAccessibility(document, state);
 bindForm(document, state, {
   applyMode,
   applySeverity,
@@ -176,5 +214,5 @@ bindForm(document, state, {
   recalculate,
   copyYaml
 });
-
+initializeContextHelp(document);
 recalculate();

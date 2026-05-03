@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>RAVE Capture Advanced S4</title>
+</head>
+<body>
+  <script>
+    window.addEventListener('load', () => {
+      const frame = document.getElementById('capture-frame');
+      if (!frame) {
+        return;
+      }
+
+      frame.addEventListener('load', () => {
+        setTimeout(() => {
+          try {
+            const child = frame.contentWindow;
+            if (typeof child.setMode === 'function') {
+              child.setMode('avancado');
+            }
+            if (typeof child.setSeverity === 'function') {
+              child.setSeverity('S4');
+            }
+          } catch (error) {
+            console.error(error);
+          }
+        }, 250);
+      });
+    });
+  </script>
+  <iframe
+    id="capture-frame"
+    src="../../index.html"
+    style="position:fixed; inset:0; width:100vw; height:100vh; border:0;"
+    title="RAVE Advanced S4 Capture"
+  ></iframe>
+</body>
+</html>

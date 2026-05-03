@@ -26,6 +26,24 @@ export const DEFAULT_FORM_VALUES = Object.freeze({
 });
 
 /**
+ * @param {number} value
+ * @param {number} min
+ * @param {number} max
+ * @returns {number}
+ */
+function clampNumber(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function clampMin(value, min) {
+  return Math.max(value, min);
+}
+
+function clampIntegerMin(value, min) {
+  return Math.max(min, Math.floor(value));
+}
+
+/**
  * @param {HTMLInputElement | HTMLSelectElement | null} element
  * @param {string | number} value
  */
@@ -68,52 +86,113 @@ export function readFormValues(root, state) {
     'review_capacity_monthly',
     DEFAULT_FORM_VALUES.review_capacity_monthly
   );
+  const salary = clampMin(
+    readNumber('salary_annual_p50', DEFAULT_FORM_VALUES.salary_annual_p50),
+    0
+  );
+  const salaryP10 = clampMin(
+    readNumber('salary_annual_p10', DEFAULT_FORM_VALUES.salary_annual_p10),
+    0
+  );
+  const salaryP90 = clampMin(
+    readNumber('salary_annual_p90', DEFAULT_FORM_VALUES.salary_annual_p90),
+    0
+  );
+  const minutesPerTask = clampMin(
+    readNumber('minutes_per_task', DEFAULT_FORM_VALUES.minutes_per_task),
+    0.5
+  );
+  const agentCostDirect = clampMin(
+    readNumber('agent_cost_p50', DEFAULT_FORM_VALUES.agent_cost_p50),
+    0
+  );
+  const agentCostP10 = clampMin(
+    readNumber('agent_cost_p10', DEFAULT_FORM_VALUES.agent_cost_p10),
+    0
+  );
+  const agentCostP90 = clampMin(
+    readNumber('agent_cost_p90', DEFAULT_FORM_VALUES.agent_cost_p90),
+    0
+  );
+  const errorsObserved = clampIntegerMin(
+    readNumber('errors_observed', DEFAULT_FORM_VALUES.errors_observed),
+    0
+  );
+  const sampleSize = clampIntegerMin(
+    readNumber('sample_size', DEFAULT_FORM_VALUES.sample_size),
+    1
+  );
+  const failureLossP10 = clampMin(
+    readNumber('failure_loss_p10', DEFAULT_FORM_VALUES.failure_loss_p10),
+    0
+  );
+  const failureLoss = clampMin(
+    readNumber('failure_loss_p50', DEFAULT_FORM_VALUES.failure_loss_p50),
+    0
+  );
+  const failureLossP90 = clampMin(
+    readNumber('failure_loss_p90', DEFAULT_FORM_VALUES.failure_loss_p90),
+    0
+  );
+  const reversibility = clampNumber(
+    readNumber('reversibility_p50', DEFAULT_FORM_VALUES.reversibility_p50),
+    0,
+    1
+  );
+  const monthlyVolume = clampIntegerMin(
+    readNumber('monthly_volume', DEFAULT_FORM_VALUES.monthly_volume),
+    1
+  );
+  const pctReview = clampNumber(
+    readNumber('pct_requiring_review_p50', DEFAULT_FORM_VALUES.pct_requiring_review_p50),
+    0,
+    1
+  );
+  const reviewMinutesPerTask = clampMin(
+    readNumber('review_minutes_per_task', DEFAULT_FORM_VALUES.review_minutes_per_task),
+    0
+  );
+  const waitingCostPerTask = clampMin(
+    readNumber('waiting_cost_per_task', DEFAULT_FORM_VALUES.waiting_cost_per_task),
+    0
+  );
+  const erlangArrivalRate = clampMin(
+    readNumber('erlang_arrival_rate', DEFAULT_FORM_VALUES.erlang_arrival_rate),
+    0.1
+  );
+  const erlangServiceRate = clampMin(
+    readNumber('erlang_service_rate', DEFAULT_FORM_VALUES.erlang_service_rate),
+    0.1
+  );
 
   return {
     scenarioName: readText('scenario_name', DEFAULT_FORM_VALUES.scenario_name),
     country: readText('country', state.country || DEFAULT_FORM_VALUES.country),
-    salary: readNumber('salary_annual_p50', DEFAULT_FORM_VALUES.salary_annual_p50),
-    salaryP10: readNumber('salary_annual_p10', DEFAULT_FORM_VALUES.salary_annual_p10),
-    salaryP90: readNumber('salary_annual_p90', DEFAULT_FORM_VALUES.salary_annual_p90),
-    minutesPerTask: readNumber('minutes_per_task', DEFAULT_FORM_VALUES.minutes_per_task),
-    agentCostDirect: readNumber('agent_cost_p50', DEFAULT_FORM_VALUES.agent_cost_p50),
-    agentCostP10: readNumber('agent_cost_p10', DEFAULT_FORM_VALUES.agent_cost_p10),
-    agentCostP90: readNumber('agent_cost_p90', DEFAULT_FORM_VALUES.agent_cost_p90),
+    salary,
+    salaryP10,
+    salaryP90,
+    minutesPerTask,
+    agentCostDirect,
+    agentCostP10,
+    agentCostP90,
     agentSource: readText('agent_source', DEFAULT_FORM_VALUES.agent_source),
-    errorsObserved: Math.max(0, Math.floor(readNumber('errors_observed', DEFAULT_FORM_VALUES.errors_observed))),
-    sampleSize: Math.max(1, Math.floor(readNumber('sample_size', DEFAULT_FORM_VALUES.sample_size))),
-    failureLossP10: readNumber('failure_loss_p10', DEFAULT_FORM_VALUES.failure_loss_p10),
-    failureLoss: readNumber('failure_loss_p50', DEFAULT_FORM_VALUES.failure_loss_p50),
-    failureLossP90: readNumber('failure_loss_p90', DEFAULT_FORM_VALUES.failure_loss_p90),
-    reversibility: readNumber('reversibility_p50', DEFAULT_FORM_VALUES.reversibility_p50),
-    monthlyVolume: Math.max(
-      1,
-      Math.floor(readNumber('monthly_volume', DEFAULT_FORM_VALUES.monthly_volume))
-    ),
-    pctReview: readNumber(
-      'pct_requiring_review_p50',
-      DEFAULT_FORM_VALUES.pct_requiring_review_p50
-    ),
-    reviewMinutesPerTask: readNumber(
-      'review_minutes_per_task',
-      DEFAULT_FORM_VALUES.review_minutes_per_task
-    ),
+    errorsObserved,
+    sampleSize,
+    failureLossP10,
+    failureLoss,
+    failureLossP90,
+    reversibility,
+    monthlyVolume,
+    pctReview,
+    reviewMinutesPerTask,
     reviewCapacityMonthly:
-      state.mode === 'rapido' || reviewCapacity <= 0 ? null : reviewCapacity,
-    waitingCostPerTask: readNumber(
-      'waiting_cost_per_task',
-      DEFAULT_FORM_VALUES.waiting_cost_per_task
-    ),
-    erlangArrivalRate: readNumber(
-      'erlang_arrival_rate',
-      DEFAULT_FORM_VALUES.erlang_arrival_rate
-    ),
-    erlangServiceRate: readNumber(
-      'erlang_service_rate',
-      DEFAULT_FORM_VALUES.erlang_service_rate
-    ),
-    erlangServers: Math.floor(
-      readNumber('erlang_n_servers', DEFAULT_FORM_VALUES.erlang_n_servers)
+      state.mode === 'rapido' || reviewCapacity <= 0 ? null : clampMin(reviewCapacity, 0),
+    waitingCostPerTask,
+    erlangArrivalRate,
+    erlangServiceRate,
+    erlangServers: clampIntegerMin(
+      readNumber('erlang_n_servers', DEFAULT_FORM_VALUES.erlang_n_servers),
+      1
     ),
     workerType: state.workerType,
     severity: state.severity,

@@ -1,131 +1,307 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RAVE v2.0 â€” Calculadora de AutomaÃ§Ã£o ResponsÃ¡vel</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'">
+<title>RAVE v2.0 — Calculadora de Automação Responsável</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #0f0e0c;
-    --paper: #f5f2ec;
-    --cream: #ede9e0;
-    --sage: #4a6741;
-    --sage-light: #e8efe6;
-    --amber: #c97d2e;
-    --amber-light: #fdf3e3;
-    --red: #b03a2e;
-    --red-light: #fdecea;
-    --blue: #2c5282;
-    --blue-light: #ebf0f9;
-    --border: #d4cfc5;
-    --muted: #7a766e;
-    --card-bg: #ffffff;
-    --shadow: 0 2px 12px rgba(15,14,12,0.08);
-    --shadow-lg: 0 8px 32px rgba(15,14,12,0.12);
-    --radius: 10px;
-    --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    --ink: #0c1018;
+    --paper: rgba(230,235,245,0.88);
+    --paper-strong: rgba(244,247,255,0.96);
+    --paper-soft: rgba(230,235,245,0.52);
+    --paper-muted: rgba(230,235,245,0.30);
+    --cream: rgba(255,255,255,0.04);
+    --sage: #4ECDC4;
+    --sage-light: rgba(78,205,196,0.12);
+    --amber: #F59E42;
+    --amber-light: rgba(245,158,66,0.12);
+    --red: #E84855;
+    --red-light: rgba(232,72,85,0.12);
+    --blue: #A78BFA;
+    --blue-light: rgba(167,139,250,0.12);
+    --border: rgba(255,255,255,0.07);
+    --muted: rgba(230,235,245,0.30);
+    --card-bg: rgba(12,18,28,0.74);
+    --surface-strong: rgba(255,255,255,0.06);
+    --shadow: 0 20px 60px rgba(0,0,0,0.22);
+    --shadow-lg: 0 30px 80px rgba(0,0,0,0.32);
+    --radius: 14px;
+    --transition: 0.32s cubic-bezier(.22, 1, .36, 1);
+    --mode-accent: #4ECDC4;
+    --mode-accent-rgb: 78,205,196;
+    --mode-bg: #111D2B;
+    --severity-s1: #4ECDC4;
+    --severity-s2: #F7B731;
+    --severity-s3: #E8725A;
+    --severity-s4: #E84855;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   
   body {
-    font-family: 'Instrument Sans', sans-serif;
-    background: var(--paper);
-    color: var(--ink);
+    font-family: 'DM Sans', -apple-system, 'Helvetica Neue', sans-serif;
+    background: linear-gradient(160deg, var(--mode-bg) 0%, #0c1018 50%, #0e1420 100%);
+    color: var(--paper);
     min-height: 100vh;
     font-size: 15px;
     line-height: 1.6;
+    color-scheme: dark;
+    transition: background 0.8s ease, color 0.4s ease;
+    position: relative;
+    overflow-x: hidden;
   }
 
-  /* â”€â”€ HEADER â”€â”€ */
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    transition: background 1s ease;
+  }
+
+  body::before {
+    top: -180px;
+    right: -120px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(var(--mode-accent-rgb), 0.10) 0%, transparent 65%);
+  }
+
+  body::after {
+    bottom: -250px;
+    left: -80px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(var(--mode-accent-rgb), 0.06) 0%, transparent 60%);
+  }
+
+  body[data-mode="rapido"] {
+    --mode-accent: #4ECDC4;
+    --mode-accent-rgb: 78,205,196;
+    --mode-bg: #111D2B;
+  }
+
+  body[data-mode="padrao"] {
+    --mode-accent: #A78BFA;
+    --mode-accent-rgb: 167,139,250;
+    --mode-bg: #16132B;
+  }
+
+  body[data-mode="avancado"] {
+    --mode-accent: #F59E42;
+    --mode-accent-rgb: 245,158,66;
+    --mode-bg: #1E1710;
+  }
+
+  /* ── HEADER ── */
   header {
-    background: var(--ink);
+    background: rgba(9,13,20,0.72);
     color: var(--paper);
-    padding: 28px 40px;
+    padding: 20px clamp(20px, 4vw, 40px) 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 18px 28px;
+    flex-wrap: wrap;
     position: sticky;
     top: 0;
     z-index: 100;
-    border-bottom: 2px solid var(--amber);
+    border-bottom: 1px solid rgba(var(--mode-accent-rgb), 0.24);
+    backdrop-filter: blur(18px);
   }
-  .header-brand { display: flex; align-items: baseline; gap: 12px; }
+  .header-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
   .header-brand h1 {
-    font-family: 'DM Serif Display', serif;
-    font-size: 1.7rem;
-    letter-spacing: -0.02em;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: var(--paper-strong);
+    line-height: 1;
   }
   .header-brand span {
     font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--amber);
-    background: rgba(201,125,46,0.15);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--mode-accent);
+    background: rgba(var(--mode-accent-rgb), 0.12);
     padding: 2px 8px;
-    border-radius: 4px;
-    letter-spacing: 0.05em;
+    border-radius: 5px;
+    letter-spacing: 0.08em;
+    transition: all 0.6s ease;
   }
   .header-tag {
-    font-size: 0.8rem;
+    font-size: 12px;
     color: var(--muted);
-    font-style: italic;
+    font-style: normal;
+    letter-spacing: 0.02em;
+    margin-left: auto;
+    text-align: right;
+    max-width: min(100%, 420px);
   }
 
-  /* â”€â”€ MODE SELECTOR â”€â”€ */
+  /* ── MODE SELECTOR ── */
   .mode-bar {
-    background: var(--cream);
-    border-bottom: 1px solid var(--border);
-    padding: 16px 40px;
+    background: transparent;
+    width: min(100%, 1360px);
+    margin: 0 auto;
+    padding: 20px clamp(20px, 4vw, 40px) 8px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
     flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
   }
-  .mode-label { font-size: 0.78rem; color: var(--muted); margin-right: 8px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .mode-label { display: none; }
   .mode-btn {
-    padding: 6px 18px;
-    border-radius: 20px;
+    min-width: clamp(148px, 16vw, 172px);
+    padding: 13px 16px;
+    border-radius: 14px;
     border: 1.5px solid var(--border);
-    background: var(--card-bg);
-    color: var(--muted);
-    font-family: 'Instrument Sans', sans-serif;
-    font-size: 0.82rem;
+    background: var(--surface-strong);
+    color: var(--paper-soft);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
     cursor: pointer;
     transition: all var(--transition);
     font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+    position: relative;
+    overflow: hidden;
   }
-  .mode-btn:hover { border-color: var(--sage); color: var(--sage); }
-  .mode-btn.active { background: var(--sage); border-color: var(--sage); color: white; }
+  .mode-btn:hover {
+    border-color: rgba(var(--mode-accent-rgb), 0.28);
+    color: var(--paper-strong);
+    transform: translateY(-1px);
+  }
+  .mode-btn.active {
+    background: rgba(var(--mode-accent-rgb), 0.10);
+    border-color: rgba(var(--mode-accent-rgb), 0.30);
+    color: var(--mode-accent);
+    box-shadow: 0 12px 36px rgba(var(--mode-accent-rgb), 0.12);
+  }
+  .mode-btn.active::before {
+    content: '';
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    right: 16px;
+    top: 15px;
+    background: var(--mode-accent);
+    box-shadow: 0 0 10px rgba(var(--mode-accent-rgb), 0.8);
+    animation: softPulse 2s ease infinite;
+  }
+  .mode-btn.active::after {
+    content: '';
+    position: absolute;
+    left: 10%;
+    bottom: -1px;
+    width: 80%;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--mode-accent);
+    box-shadow: 0 0 12px rgba(var(--mode-accent-rgb), 0.6);
+    animation: slideIndicator 0.4s ease both;
+  }
+  .mode-btn:focus-visible,
+  .worker-btn:focus-visible,
+  .sev-card:focus-visible,
+  .yaml-copy:focus-visible,
+  .cta-btn:focus-visible,
+  .field input:focus-visible,
+  .field select:focus-visible {
+    outline: 3px solid rgba(var(--mode-accent-rgb), 0.22);
+    outline-offset: 2px;
+  }
   .mode-desc {
     margin-left: auto;
-    font-size: 0.78rem;
-    color: var(--muted);
-    font-style: italic;
+    flex: 1 1 320px;
+    font-size: 11.5px;
+    color: var(--paper-muted);
+    padding-top: 4px;
+    max-width: 420px;
+    text-align: right;
+  }
+  .mode-feedback {
+    width: min(100%, 1360px);
+    margin: 0 auto;
+    padding: 4px clamp(20px, 4vw, 40px) 0;
+    position: relative;
+    z-index: 1;
+  }
+  .mode-feedback-card {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 9px 13px;
+    border-radius: 12px;
+    background: rgba(var(--mode-accent-rgb), 0.08);
+    border: 1px solid rgba(var(--mode-accent-rgb), 0.18);
+    color: var(--mode-accent);
+    font-size: 12.5px;
+    transition: all 0.5s ease;
+    backdrop-filter: blur(16px);
+    max-width: min(100%, 720px);
+    margin-left: 0;
+  }
+  .mode-feedback-card strong {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
-  /* â”€â”€ LAYOUT â”€â”€ */
+  /* ── LAYOUT ── */
   .layout {
     display: grid;
-    grid-template-columns: 1fr 380px;
-    gap: 0;
-    max-width: 1280px;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+    align-items: start;
+    gap: clamp(20px, 2vw, 28px);
+    width: min(100%, 1360px);
     margin: 0 auto;
     min-height: calc(100vh - 120px);
+    padding: 18px clamp(20px, 4vw, 40px) 40px;
+    position: relative;
+    z-index: 1;
   }
 
-  /* â”€â”€ FORM AREA â”€â”€ */
+  /* ── FORM AREA ── */
   .form-area {
-    padding: 36px 40px;
-    border-right: 1px solid var(--border);
+    padding: 0;
     overflow-y: auto;
+    min-width: 0;
   }
 
   .section {
     margin-bottom: 36px;
-    animation: fadeIn 0.35s ease forwards;
+    animation: fadeUp 0.45s ease forwards;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    backdrop-filter: blur(20px);
   }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-8px); } }
+  @keyframes softPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(232,72,85,0); } 50% { box-shadow: 0 0 20px 2px rgba(232,72,85,0.06); } }
+  @keyframes slideIndicator { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
   .section-header {
     display: flex;
@@ -135,76 +311,86 @@
   }
   .section-icon {
     width: 36px; height: 36px;
-    border-radius: 8px;
+    border-radius: 12px;
     display: flex; align-items: center; justify-content: center;
     font-size: 1.1rem;
     flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.05);
   }
-  .icon-blue { background: var(--blue-light); }
-  .icon-sage { background: var(--sage-light); }
-  .icon-amber { background: var(--amber-light); }
-  .icon-red { background: var(--red-light); }
+  .icon-blue { background: rgba(167,139,250,0.12); }
+  .icon-sage { background: rgba(78,205,196,0.12); }
+  .icon-amber { background: rgba(245,158,66,0.12); }
+  .icon-red { background: rgba(232,72,85,0.12); }
 
   .section-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: 1.15rem;
-    color: var(--ink);
+    font-size: 17.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--paper-strong);
   }
-  .section-subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .section-subtitle { font-size: 13.5px; color: var(--paper-muted); margin-top: 2px; }
 
-  /* â”€â”€ WORKER TYPE TOGGLE â”€â”€ */
+  /* ── WORKER TYPE TOGGLE ── */
   .worker-toggle {
-    display: flex;
-    gap: 0;
-    border: 1.5px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    border: none;
     border-radius: var(--radius);
     overflow: hidden;
     margin-bottom: 20px;
-    background: var(--card-bg);
+    background: transparent;
   }
   .worker-btn {
-    flex: 1; padding: 10px 8px;
-    border: none; background: none;
-    font-family: 'Instrument Sans', sans-serif;
-    font-size: 0.82rem; font-weight: 600;
-    color: var(--muted);
+    flex: 1; padding: 12px 10px;
+    border: 1.5px solid var(--border); background: var(--surface-strong);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px; font-weight: 500;
+    color: var(--paper-soft);
     cursor: pointer;
     transition: all var(--transition);
-    border-right: 1px solid var(--border);
     text-align: center;
+    border-radius: 12px;
   }
-  .worker-btn:last-child { border-right: none; }
-  .worker-btn:hover { background: var(--cream); color: var(--ink); }
-  .worker-btn.active.employee { background: var(--blue-light); color: var(--blue); }
-  .worker-btn.active.contractor { background: var(--sage-light); color: var(--sage); }
-  .worker-btn.active.pj { background: var(--amber-light); color: var(--amber); }
+  .worker-btn:hover { background: rgba(var(--mode-accent-rgb), 0.08); color: var(--paper-strong); transform: translateY(-1px); }
+  .worker-btn.active.employee,
+  .worker-btn.active.contractor,
+  .worker-btn.active.pj {
+    background: rgba(var(--mode-accent-rgb), 0.12);
+    border-color: rgba(var(--mode-accent-rgb), 0.35);
+    color: var(--mode-accent);
+    box-shadow: 0 12px 30px rgba(var(--mode-accent-rgb), 0.08);
+  }
 
   .worker-note {
-    font-size: 0.76rem;
-    padding: 8px 12px;
-    border-radius: 6px;
+    font-size: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
     margin-bottom: 18px;
     display: flex; gap: 8px; align-items: flex-start;
+    border: 1px solid rgba(var(--mode-accent-rgb), 0.14);
+    background: rgba(var(--mode-accent-rgb), 0.08);
+    color: var(--paper-soft);
   }
-  .worker-note.employee { background: var(--blue-light); color: var(--blue); }
-  .worker-note.contractor { background: var(--sage-light); color: var(--sage); }
-  .worker-note.pj { background: var(--amber-light); color: var(--amber); }
+  .worker-note.employee,
+  .worker-note.contractor,
+  .worker-note.pj { color: var(--paper-soft); }
 
-  /* â”€â”€ FIELD GROUPS â”€â”€ */
+  /* ── FIELD GROUPS ── */
   .field-grid {
     display: grid;
     gap: 14px;
   }
-  .field-grid.cols-2 { grid-template-columns: 1fr 1fr; }
-  .field-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   .field { display: flex; flex-direction: column; gap: 5px; }
   .field label {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--paper-muted);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     display: flex; align-items: center; gap: 6px;
   }
   .field label .badge {
@@ -215,115 +401,199 @@
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
-  .badge-p50 { background: var(--ink); color: var(--paper); }
-  .badge-p10 { background: #e8f4ea; color: #2d6a4f; }
-  .badge-p90 { background: #fdecea; color: var(--red); }
-  .badge-opt { background: var(--cream); color: var(--muted); }
+  .badge-p50 {
+    background: rgba(var(--mode-accent-rgb), 0.10);
+    border: 1px solid rgba(var(--mode-accent-rgb), 0.20);
+    color: var(--mode-accent);
+  }
+  .badge-p10 { background: rgba(78,205,196,0.12); color: var(--severity-s1); }
+  .badge-p90 { background: rgba(232,72,85,0.12); color: var(--severity-s4); }
+  .badge-opt { background: rgba(255,255,255,0.05); color: var(--paper-muted); }
 
   .field input, .field select {
-    padding: 9px 12px;
-    border: 1.5px solid var(--border);
-    border-radius: 7px;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
     font-family: 'DM Mono', monospace;
-    font-size: 0.88rem;
-    background: var(--card-bg);
-    color: var(--ink);
+    font-size: 14.5px;
+    font-weight: 500;
+    background: rgba(255,255,255,0.04);
+    color: var(--paper-strong);
     transition: border-color var(--transition), box-shadow var(--transition);
     width: 100%;
   }
+  .field select {
+    color-scheme: dark;
+    background-color: #1d1a1d;
+  }
+  .field select option,
+  .field select optgroup {
+    background: #161b24;
+    color: #f3f5fb;
+  }
   .field input:focus, .field select:focus {
     outline: none;
-    border-color: var(--sage);
-    box-shadow: 0 0 0 3px rgba(74,103,65,0.1);
+    border-color: rgba(var(--mode-accent-rgb), 0.40);
+    box-shadow: 0 0 0 2px rgba(var(--mode-accent-rgb), 0.10);
   }
-  .field input.has-value { border-color: var(--sage); background: var(--sage-light); }
+  .field input.has-value, .field select.has-value {
+    border-color: rgba(var(--mode-accent-rgb), 0.24);
+    background: rgba(var(--mode-accent-rgb), 0.06);
+  }
   .field .hint {
-    font-size: 0.72rem;
-    color: var(--muted);
-    font-style: italic;
+    font-size: 11.5px;
+    color: rgba(230,235,245,0.18);
+    font-style: normal;
   }
 
   .triplet-label {
-    font-size: 0.75rem; font-weight: 600; color: var(--muted);
+    font-size: 12px; font-weight: 500; color: var(--paper-muted);
     text-transform: uppercase; letter-spacing: 0.04em;
     margin-bottom: 4px; display: flex; align-items: center; gap: 6px;
   }
 
-  /* â”€â”€ SEVERITY SELECTOR â”€â”€ */
-  .severity-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  /* ── SEVERITY SELECTOR ── */
+  .severity-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .sev-card {
-    border: 2px solid var(--border);
-    border-radius: 8px;
-    padding: 12px 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px 12px;
     text-align: center;
     cursor: pointer;
     transition: all var(--transition);
-    background: var(--card-bg);
+    background: rgba(255,255,255,0.04);
   }
-  .sev-card:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
-  .sev-card.active.s1 { border-color: #2d6a4f; background: #e8f4ea; }
-  .sev-card.active.s2 { border-color: var(--blue); background: var(--blue-light); }
-  .sev-card.active.s3 { border-color: var(--amber); background: var(--amber-light); }
-  .sev-card.active.s4 { border-color: var(--red); background: var(--red-light); }
+  .sev-card:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(0,0,0,0.18); }
+  .sev-card:focus-visible { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(0,0,0,0.18); }
+  .sev-card.active.s1 { border-color: rgba(78,205,196,0.40); background: rgba(78,205,196,0.14); transform: scale(1.03); }
+  .sev-card.active.s2 { border-color: rgba(247,183,49,0.40); background: rgba(247,183,49,0.14); transform: scale(1.03); }
+  .sev-card.active.s3 { border-color: rgba(232,114,90,0.40); background: rgba(232,114,90,0.14); transform: scale(1.03); }
+  .sev-card.active.s4 { border-color: rgba(232,72,85,0.40); background: rgba(232,72,85,0.14); transform: scale(1.03); }
   .sev-level {
     font-family: 'DM Mono', monospace;
-    font-size: 1.1rem; font-weight: 500;
+    font-size: 18px; font-weight: 700;
     margin-bottom: 4px;
   }
-  .sev-card.active.s1 .sev-level { color: #2d6a4f; }
-  .sev-card.active.s2 .sev-level { color: var(--blue); }
-  .sev-card.active.s3 .sev-level { color: var(--amber); }
-  .sev-card.active.s4 .sev-level { color: var(--red); }
-  .sev-desc { font-size: 0.68rem; color: var(--muted); line-height: 1.3; }
+  .sev-card .sev-level { color: var(--paper-muted); }
+  .sev-card.active.s1 .sev-level { color: var(--severity-s1); }
+  .sev-card.active.s2 .sev-level { color: var(--severity-s2); }
+  .sev-card.active.s3 .sev-level { color: var(--severity-s3); }
+  .sev-card.active.s4 .sev-level { color: var(--severity-s4); }
+  .sev-desc { font-size: 10.5px; color: var(--paper-muted); line-height: 1.4; }
+  .severity-feedback {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    color: var(--paper-soft);
+    font-size: 12px;
+    line-height: 1.5;
+    position: relative;
+    padding-left: 28px;
+  }
+  .severity-feedback::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 16px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+    animation: softPulse 2s ease infinite;
+  }
+  .severity-feedback strong {
+    display: block;
+    color: var(--paper-strong);
+    margin-bottom: 4px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-family: 'DM Mono', monospace;
+  }
+  .severity-feedback.s1 { border-color: rgba(78,205,196,0.18); background: rgba(78,205,196,0.08); color: var(--severity-s1); }
+  .severity-feedback.s2 { border-color: rgba(247,183,49,0.18); background: rgba(247,183,49,0.08); color: var(--severity-s2); }
+  .severity-feedback.s3 { border-color: rgba(232,114,90,0.18); background: rgba(232,114,90,0.08); color: var(--severity-s3); }
+  .severity-feedback.s4 { border-color: rgba(232,72,85,0.18); background: rgba(232,72,85,0.08); color: var(--severity-s4); animation: breathe 3s ease infinite; }
 
-  /* â”€â”€ ERROR OBSERVATION â”€â”€ */
+  /* ── ERROR OBSERVATION ── */
   .error-obs-card {
-    background: var(--cream);
-    border: 1.5px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 16px;
   }
   .error-result {
     display: flex; gap: 16px; margin-top: 12px;
+    flex-wrap: wrap;
     padding: 10px 14px;
-    background: var(--card-bg);
+    background: rgba(255,255,255,0.03);
     border-radius: 6px;
     border: 1px solid var(--border);
   }
-  .error-stat { text-align: center; }
+  .error-stat { text-align: center; flex: 1 1 120px; }
   .error-stat .val {
     font-family: 'DM Mono', monospace;
     font-size: 1.1rem; font-weight: 500;
-    color: var(--ink);
+    color: var(--paper-strong);
   }
-  .error-stat .lbl { font-size: 0.68rem; color: var(--muted); }
+  .error-stat .lbl { font-size: 0.68rem; color: var(--paper-muted); }
 
-  /* â”€â”€ HIDDEN SECTIONS â”€â”€ */
+  /* ── HIDDEN SECTIONS ── */
   .advanced-section { display: none; }
   .advanced-section.visible { display: block; }
   .standard-section { display: none; }
   .standard-section.visible { display: block; }
 
-  /* â”€â”€ RESULT PANEL â”€â”€ */
+  /* ── RESULT PANEL ── */
   .result-panel {
-    background: var(--ink);
+    background: rgba(12,18,28,0.75);
     color: var(--paper);
-    padding: 36px 28px;
+    padding: 26px 20px;
     position: sticky;
-    top: 0;
-    height: 100vh;
+    top: 32px;
+    min-height: calc(100vh - 64px);
     overflow-y: auto;
     display: flex;
     flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 0 50px rgba(var(--mode-accent-rgb), 0.06), inset 0 1px 0 rgba(255,255,255,0.03);
+    transition: box-shadow 0.8s ease, border-color 0.5s ease;
+    width: 100%;
   }
 
   .result-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: 1rem;
-    color: var(--amber);
-    margin-bottom: 24px;
+    font-size: 10.5px;
+    color: var(--paper-muted);
+    margin-bottom: 22px;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .result-title::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--mode-accent);
+    box-shadow: 0 0 8px rgba(var(--mode-accent-rgb), 0.8);
+    animation: softPulse 2s ease infinite;
+  }
+  .result-mode-tag {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--mode-accent);
+    opacity: 0.65;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+    transition: color 0.5s ease;
   }
 
   /* IAR gauge */
@@ -331,52 +601,94 @@
     text-align: center;
     margin-bottom: 28px;
     padding: 24px;
-    background: rgba(255,255,255,0.05);
-    border-radius: var(--radius);
-    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.08);
   }
-  .iar-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px; }
+  .iar-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--paper-muted); margin-bottom: 4px; }
+  .iar-meter {
+    width: 140px;
+    height: 82px;
+    display: block;
+    margin: 14px auto 8px;
+    overflow: visible;
+  }
+  .iar-meter-track {
+    fill: none;
+    stroke: rgba(255,255,255,0.05);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+  .iar-meter-fill {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 164;
+    stroke-dashoffset: 164;
+    transition: stroke-dashoffset 0.9s cubic-bezier(.22,1,.36,1), stroke 0.4s ease, filter 0.4s ease;
+  }
+  .iar-meter-fill.s1 { stroke: var(--severity-s1); filter: drop-shadow(0 0 10px rgba(78,205,196,0.5)); }
+  .iar-meter-fill.s2 { stroke: var(--severity-s2); filter: drop-shadow(0 0 10px rgba(247,183,49,0.5)); }
+  .iar-meter-fill.s3 { stroke: var(--severity-s3); filter: drop-shadow(0 0 10px rgba(232,114,90,0.5)); }
+  .iar-meter-fill.s4 { stroke: var(--severity-s4); filter: drop-shadow(0 0 10px rgba(232,72,85,0.5)); }
+  .iar-meter-veto {
+    stroke: var(--severity-s4);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    opacity: 0.72;
+  }
   .iar-value {
     font-family: 'DM Mono', monospace;
     font-size: 3.2rem;
-    font-weight: 300;
+    font-weight: 700;
     line-height: 1;
     transition: color 0.4s ease;
+    text-shadow: 0 0 28px rgba(var(--mode-accent-rgb), 0.16);
   }
   .iar-value.positive { color: #6fcf97; }
-  .iar-value.negative { color: #eb5757; }
-  .iar-value.neutral { color: var(--amber); }
+  .iar-value.negative { color: var(--severity-s4); }
+  .iar-value.neutral { color: var(--mode-accent); }
   .iar-value.veto { color: #eb5757; font-size: 2rem; }
-  .iar-sub { font-size: 0.78rem; color: var(--muted); margin-top: 6px; font-style: italic; }
+  .iar-sub { font-size: 12px; color: var(--paper-soft); margin-top: 6px; }
+  .iar-raw {
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--paper-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+  }
 
   .decision-badge {
     display: inline-block;
-    padding: 4px 14px;
-    border-radius: 20px;
-    font-size: 0.78rem;
+    padding: 10px 14px;
+    border-radius: 11px;
+    font-size: 13.5px;
     font-weight: 600;
     letter-spacing: 0.04em;
     margin-top: 10px;
+    width: 100%;
   }
-  .decision-go { background: rgba(111,207,151,0.2); color: #6fcf97; border: 1px solid #6fcf97; }
-  .decision-conditional { background: rgba(201,125,46,0.2); color: var(--amber); border: 1px solid var(--amber); }
-  .decision-review { background: rgba(44,82,130,0.3); color: #90cdf4; border: 1px solid #90cdf4; }
-  .decision-wait { background: rgba(235,87,87,0.2); color: #eb5757; border: 1px solid #eb5757; }
-  .decision-veto { background: rgba(235,87,87,0.3); color: #eb5757; border: 1px solid #eb5757; }
+  .decision-go { background: linear-gradient(135deg, rgba(111,207,151,0.22) 0%, rgba(111,207,151,0.10) 100%); color: #6fcf97; border: 1px solid rgba(111,207,151,0.30); box-shadow: 0 4px 20px rgba(111,207,151,0.12); }
+  .decision-conditional { background: linear-gradient(135deg, rgba(245,158,66,0.22) 0%, rgba(245,158,66,0.10) 100%); color: var(--amber); border: 1px solid rgba(245,158,66,0.30); box-shadow: 0 4px 20px rgba(245,158,66,0.12); }
+  .decision-review { background: linear-gradient(135deg, rgba(232,114,90,0.22) 0%, rgba(232,114,90,0.10) 100%); color: var(--severity-s3); border: 1px solid rgba(232,114,90,0.30); box-shadow: 0 4px 20px rgba(232,114,90,0.12); }
+  .decision-wait { background: rgba(232,72,85,0.12); color: var(--severity-s4); border: 1px solid rgba(232,72,85,0.25); }
+  .decision-veto { background: rgba(232,72,85,0.12); color: var(--severity-s4); border: 1px solid rgba(232,72,85,0.25); animation: breathe 3s ease infinite; }
 
   /* Components breakdown */
   .components { margin-top: 20px; }
-  .comp-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; }
+  .comp-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--paper-muted); margin-bottom: 12px; font-weight: 600; }
   .comp-row {
     display: flex; align-items: center; justify-content: space-between;
     padding: 7px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.07);
-    font-size: 0.82rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 13px;
   }
-  .comp-name { color: rgba(245,242,236,0.7); }
+  .comp-name { color: rgba(230,235,245,0.62); }
   .comp-val {
     font-family: 'DM Mono', monospace;
-    font-size: 0.85rem;
+    font-size: 13px;
+    font-weight: 600;
   }
   .comp-val.human { color: #6fcf97; }
   .comp-val.cost { color: #eb5757; }
@@ -387,12 +699,12 @@
   .bar-label-row {
     display: flex; justify-content: space-between;
     font-size: 0.72rem;
-    color: rgba(245,242,236,0.6);
+    color: rgba(230,235,245,0.42);
     margin-bottom: 3px;
   }
   .bar-track {
     height: 5px; border-radius: 3px;
-    background: rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.08);
     overflow: hidden;
   }
   .bar-fill {
@@ -410,32 +722,33 @@
   .gov-note {
     font-size: 0.75rem;
     padding: 8px 10px;
-    border-radius: 6px;
+    border-radius: 10px;
     margin-bottom: 6px;
-    background: rgba(201,125,46,0.15);
+    background: rgba(245,158,66,0.12);
     color: var(--amber);
-    border-left: 3px solid var(--amber);
+    border: 1px solid rgba(245,158,66,0.20);
   }
-  .gov-note.info { background: rgba(144,205,244,0.1); color: #90cdf4; border-color: #90cdf4; }
+  .gov-note.info { background: rgba(144,205,244,0.10); color: #90cdf4; border-color: rgba(144,205,244,0.20); }
 
   /* Worker type indicator in results */
   .worker-indicator {
     font-family: 'DM Mono', monospace;
     font-size: 0.72rem;
-    padding: 3px 8px;
-    border-radius: 4px;
+    padding: 4px 8px;
+    border-radius: 999px;
     display: inline-block;
-    margin-top: 4px;
+    margin-top: 10px;
+    border: 1px solid rgba(255,255,255,0.08);
   }
 
   /* CTA buttons */
   .cta-row { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
   .cta-btn {
     padding: 10px 16px;
-    border-radius: 7px;
+    border-radius: 11px;
     border: none;
-    font-family: 'Instrument Sans', sans-serif;
-    font-size: 0.82rem; font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 600;
     cursor: pointer;
     transition: all var(--transition);
     text-align: center;
@@ -445,12 +758,12 @@
   .cta-secondary { background: rgba(255,255,255,0.08); color: var(--paper); border: 1px solid rgba(255,255,255,0.15); }
   .cta-secondary:hover { background: rgba(255,255,255,0.15); }
 
-  /* â”€â”€ YAML PREVIEW â”€â”€ */
+  /* ── YAML PREVIEW ── */
   .yaml-preview {
     margin-top: 20px;
-    background: rgba(0,0,0,0.3);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 7px;
+    background: rgba(0,0,0,0.22);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
     overflow: hidden;
   }
   .yaml-header {
@@ -458,11 +771,11 @@
     background: rgba(255,255,255,0.05);
     font-size: 0.7rem;
     text-transform: uppercase; letter-spacing: 0.06em;
-    color: var(--muted);
+    color: var(--paper-muted);
     display: flex; justify-content: space-between; align-items: center;
   }
   .yaml-copy {
-    cursor: pointer; color: var(--amber); font-size: 0.7rem;
+    cursor: pointer; color: var(--mode-accent); font-size: 0.7rem;
     background: none; border: none; font-family: inherit;
   }
   .yaml-body {
@@ -470,27 +783,146 @@
     font-family: 'DM Mono', monospace;
     font-size: 0.7rem;
     line-height: 1.6;
-    color: rgba(245,242,236,0.75);
+    color: rgba(230,235,245,0.72);
     max-height: 200px;
     overflow-y: auto;
     white-space: pre;
   }
 
-  /* â”€â”€ RESPONSIVE â”€â”€ */
+  .context-tooltip {
+    position: fixed;
+    max-width: 260px;
+    background: rgba(12,18,28,0.95);
+    color: var(--paper);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.40);
+    padding: 12px 16px;
+    z-index: 80;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity var(--transition), transform var(--transition);
+    backdrop-filter: blur(12px);
+  }
+  .context-tooltip.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .context-tooltip-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--mode-accent);
+    margin-bottom: 6px;
+  }
+  .context-tooltip-body {
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: rgba(230,235,245,0.85);
+  }
+  .site-footer {
+    margin: 34px auto 0;
+    width: min(100%, 1360px);
+    padding: 0 clamp(20px, 4vw, 40px) 34px;
+    position: relative;
+    z-index: 1;
+  }
+  .site-footer-card {
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(12,18,28,0.32);
+    border-radius: 16px;
+    padding: 16px 18px;
+    color: rgba(230,235,245,0.44);
+    font-size: 11px;
+    line-height: 1.55;
+    backdrop-filter: blur(16px);
+  }
+  .site-footer-card strong {
+    color: rgba(244,247,255,0.58);
+  }
+  @media (max-width: 640px) {
+    .context-tooltip {
+      max-width: min(240px, calc(100vw - 24px));
+    }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1180px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .result-panel {
+      position: static;
+      min-height: auto;
+      max-width: 100%;
+    }
+    .mode-desc {
+      margin-left: 0;
+      max-width: 100%;
+      text-align: left;
+    }
+  }
+
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
-    .result-panel { position: static; height: auto; }
-    .form-area { padding: 24px 20px; border-right: none; }
-    header { padding: 16px 20px; }
-    .mode-bar { padding: 12px 20px; }
-    .field-grid.cols-3 { grid-template-columns: 1fr 1fr; }
+    .layout { padding: 18px 20px 32px; }
+    .result-panel { position: static; min-height: auto; }
+    .mode-feedback { padding: 12px 20px 0; }
+    .form-area { padding: 0; border-right: none; }
+    header {
+      padding: 16px 20px;
+      align-items: flex-start;
+    }
+    .mode-bar { padding: 16px 20px 8px; }
+    .mode-btn {
+      min-width: 0;
+      flex: 1 1 calc(50% - 8px);
+    }
+    .mode-desc { margin-left: 0; max-width: 100%; text-align: left; padding-top: 4px; }
+    .mode-feedback-card { margin-left: 0; }
+    .field-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .header-tag {
+      margin-left: 0;
+      width: 100%;
+      max-width: 100%;
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .field-grid.cols-2,
+    .field-grid.cols-3 {
+      grid-template-columns: 1fr;
+    }
+    .worker-toggle {
+      grid-template-columns: 1fr;
+    }
+    .severity-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .mode-btn { min-width: 100%; }
+    .severity-grid,
+    .worker-toggle {
+      grid-template-columns: 1fr;
+    }
+    .mode-feedback-card { margin-left: 0; }
+    .section {
+      padding: 18px;
+    }
+    .header-brand h1 {
+      font-size: 22px;
+    }
   }
 
   /* divider */
   .divider { height: 1px; background: var(--border); margin: 28px 0; }
 </style>
 </head>
-<body>
+<body data-mode="rapido">
 
 <header>
   <div class="header-brand">
@@ -498,41 +930,48 @@
     <span>v2.0</span>
     <span style="background:rgba(255,255,255,0.08);color:rgba(245,242,236,0.6);font-family:'Instrument Sans',sans-serif;font-size:0.78rem;font-style:italic;padding:2px 8px;">Rational Automation Value Evaluator</span>
   </div>
-  <div class="header-tag">Calculadora de AutomaÃ§Ã£o com Incerteza ExplÃ­cita</div>
+  <div class="header-tag">Calculadora de Automação com Incerteza Explícita</div>
 </header>
 
 <div class="mode-bar">
   <span class="mode-label">Modo</span>
-  <button class="mode-btn active" data-mode="rapido">âš¡ RÃ¡pido</button>
-  <button class="mode-btn" data-mode="padrao">ðŸ“Š PadrÃ£o</button>
-  <button class="mode-btn" data-mode="avancado">ðŸ”¬ AvanÃ§ado</button>
-  <span class="mode-desc" id="mode-desc">PM, gestor, analista de negÃ³cio â€” 8 campos com defaults inteligentes</span>
+  <button class="mode-btn active" data-mode="rapido" data-help-key="mode-rapido">⚡ Rápido</button>
+  <button class="mode-btn" data-mode="padrao" data-help-key="mode-padrao">📊 Padrão</button>
+  <button class="mode-btn" data-mode="avancado" data-help-key="mode-avancado">🔬 Avançado</button>
+  <span class="mode-desc" id="mode-desc">PM, gestor, analista de negócio — 8 campos com defaults inteligentes</span>
+</div>
+
+<div class="mode-feedback">
+  <div class="mode-feedback-card" id="mode-feedback-card">
+    <strong id="mode-feedback-label">Modo rápido</strong>
+    <span id="mode-feedback-text">Você está vendo só os campos essenciais para uma leitura inicial.</span>
+  </div>
 </div>
 
 <div class="layout">
-  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â• FORM â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <!-- ══════════════ FORM ══════════════ -->
   <div class="form-area">
 
-    <!-- 0. IDENTIFICAÃ‡ÃƒO -->
+    <!-- 0. IDENTIFICAÇÃO -->
     <div class="section">
       <div class="section-header">
-        <div class="section-icon icon-blue">ðŸ·ï¸</div>
+        <div class="section-icon icon-blue">🏷️</div>
         <div>
-          <div class="section-title">IdentificaÃ§Ã£o do CenÃ¡rio</div>
-          <div class="section-subtitle">Como essa anÃ¡lise vai aparecer no relatÃ³rio?</div>
+          <div class="section-title">Identificação do Cenário</div>
+          <div class="section-subtitle">Como essa análise vai aparecer no relatório?</div>
         </div>
       </div>
       <div class="field-grid cols-2">
         <div class="field">
-          <label>Nome do cenÃ¡rio</label>
-          <input type="text" id="scenario_name" value="Triagem de chamados de suporte" placeholder="Ex: Atendimento ao cliente S1">
+          <label>Nome do cenário</label>
+          <input type="text" id="scenario_name" data-help-key="scenario_name" value="Triagem de chamados de suporte" placeholder="Ex: Atendimento ao cliente S1">
         </div>
         <div class="field">
-          <label>PaÃ­s / moeda</label>
-          <select id="country">
-            <option value="BR" selected>ðŸ‡§ðŸ‡· Brasil (BRL)</option>
-            <option value="US">ðŸ‡ºðŸ‡¸ EUA (USD)</option>
-            <option value="EU">ðŸ‡ªðŸ‡º Europa (EUR)</option>
+          <label>País / moeda</label>
+          <select id="country" data-help-key="country">
+            <option value="BR" selected>🇧🇷 Brasil (BRL)</option>
+            <option value="US">🇺🇸 EUA (USD)</option>
+            <option value="EU">🇪🇺 Europa (EUR)</option>
           </select>
         </div>
       </div>
@@ -541,36 +980,40 @@
     <!-- 1. SEVERIDADE -->
     <div class="section">
       <div class="section-header">
-        <div class="section-icon icon-red">âš–ï¸</div>
+        <div class="section-icon icon-red">⚖️</div>
         <div>
-          <div class="section-title">NÃ­vel de Severidade</div>
-          <div class="section-subtitle">Qual o impacto de um erro do agente autÃ´nomo?</div>
+          <div class="section-title">Nível de Severidade</div>
+          <div class="section-subtitle">Qual o impacto de um erro do agente autônomo?</div>
         </div>
       </div>
       <div class="severity-grid">
-        <div class="sev-card s1">
+        <div class="sev-card s1" data-help-key="severity-s1">
           <div class="sev-level">S1</div>
-          <div class="sev-desc">Baixo impacto. Erro reversÃ­vel, sem dano a terceiros.</div>
+          <div class="sev-desc">Baixo impacto. Erro reversível, sem dano a terceiros.</div>
         </div>
-        <div class="sev-card s2 active">
+        <div class="sev-card s2 active" data-help-key="severity-s2">
           <div class="sev-level">S2</div>
-          <div class="sev-desc">Impacto moderado. Alerta automÃ¡tico, revisÃ£o amostral.</div>
+          <div class="sev-desc">Impacto moderado. Alerta automático, revisão amostral.</div>
         </div>
-        <div class="sev-card s3">
+        <div class="sev-card s3" data-help-key="severity-s3">
           <div class="sev-level">S3</div>
-          <div class="sev-desc">Alto impacto. RevisÃ£o humana obrigatÃ³ria em casos crÃ­ticos.</div>
+          <div class="sev-desc">Alto impacto. Revisão humana obrigatória em casos críticos.</div>
         </div>
-        <div class="sev-card s4">
+        <div class="sev-card s4" data-help-key="severity-s4">
           <div class="sev-level">S4</div>
-          <div class="sev-desc">VETO. Dano irreversÃ­vel, legal ou de vida. NÃ£o automatizar.</div>
+          <div class="sev-desc">VETO. Dano irreversível, legal ou de vida. Não automatizar.</div>
         </div>
+      </div>
+      <div class="severity-feedback s2" id="severity-feedback">
+        <strong id="severity-feedback-title">Severidade S2 ativa</strong>
+        <span id="severity-feedback-text">Impacto moderado: a automação continua possível, mas o acompanhamento e a revisão ganham mais peso.</span>
       </div>
     </div>
 
     <!-- 2. CUSTO HUMANO -->
     <div class="section">
       <div class="section-header">
-        <div class="section-icon icon-sage">ðŸ‘¤</div>
+        <div class="section-icon icon-sage">👤</div>
         <div>
           <div class="section-title">Custo do Trabalho Humano</div>
           <div class="section-subtitle">Quem faz essa tarefa hoje? Quanto custa?</div>
@@ -578,45 +1021,45 @@
       </div>
 
       <!-- Worker Type Toggle -->
-      <div style="margin-bottom:10px;font-size:0.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Tipo de vÃ­nculo</div>
+      <div style="margin-bottom:10px;font-size:0.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Tipo de vínculo</div>
       <div class="worker-toggle">
-        <button class="worker-btn employee active">ðŸ¢ CLT / Empregado</button>
-        <button class="worker-btn contractor">ðŸ¤ Terceiro / Contractor</button>
-        <button class="worker-btn pj">ðŸ§¾ PJ / Freelancer</button>
+        <button class="worker-btn employee active" data-help-key="worker-employee">🏢 CLT / Empregado</button>
+        <button class="worker-btn contractor" data-help-key="worker-contractor">🤝 Terceiro / Contractor</button>
+        <button class="worker-btn pj" data-help-key="worker-pj">🧾 PJ / Freelancer</button>
       </div>
       <div class="worker-note employee" id="worker-note">
-        <span>âš ï¸</span>
-        <span>Encargos aplicados (BR: Ã—2.0 â€” FGTS, 13Âº, fÃ©rias, INSS). Informe apenas o <strong>salÃ¡rio bruto</strong>.</span>
+        <span>⚠️</span>
+        <span>Encargos aplicados (BR: ×2.0 — FGTS, 13º, férias, INSS). Informe apenas o <strong>salário bruto</strong>.</span>
       </div>
 
       <div class="field-grid cols-2">
         <div class="field">
           <label>
-            <span id="salary-label">SalÃ¡rio bruto anual</span>
+            <span id="salary-label">Salário bruto anual</span>
             <span class="badge badge-p50">p50</span>
           </label>
-          <input type="number" id="salary_annual_p50" value="60000" min="0" step="1000">
-          <span class="hint" id="salary-hint">BRL/ano â€” estimativa central. Com encargos CLT, custo real â‰ˆ 2Ã— esse valor.</span>
+          <input type="number" id="salary_annual_p50" data-help-key="salary_annual_p50" value="60000" min="0" step="1000">
+          <span class="hint" id="salary-hint">BRL/ano — estimativa central. Com encargos CLT, custo real ≈ 2× esse valor.</span>
         </div>
         <div class="field">
           <label>Minutos por tarefa</label>
-          <input type="number" id="minutes_per_task" value="10" min="0.5" step="0.5">
-          <span class="hint">Tempo mÃ©dio que a pessoa leva para concluir uma tarefa.</span>
+          <input type="number" id="minutes_per_task" data-help-key="minutes_per_task" value="10" min="0.5" step="0.5">
+          <span class="hint">Tempo médio que a pessoa leva para concluir uma tarefa.</span>
         </div>
       </div>
 
       <!-- Standard+ fields -->
       <div class="standard-section" id="salary-range">
         <div class="divider" style="margin:18px 0 14px"></div>
-        <div class="triplet-label">Faixa de incerteza salarial <span class="badge badge-opt">PadrÃ£o+</span></div>
+        <div class="triplet-label">Faixa de incerteza salarial <span class="badge badge-opt">Padrão+</span></div>
         <div class="field-grid cols-2">
           <div class="field">
-            <label>SalÃ¡rio mÃ­nimo plausÃ­vel <span class="badge badge-p10">p10</span></label>
-            <input type="number" id="salary_annual_p10" value="54000" min="0" step="1000">
+            <label>Salário mínimo plausível <span class="badge badge-p10">p10</span></label>
+            <input type="number" id="salary_annual_p10" data-help-key="salary_annual_p50" value="54000" min="0" step="1000">
           </div>
           <div class="field">
-            <label>SalÃ¡rio mÃ¡ximo plausÃ­vel <span class="badge badge-p90">p90</span></label>
-            <input type="number" id="salary_annual_p90" value="72000" min="0" step="1000">
+            <label>Salário máximo plausível <span class="badge badge-p90">p90</span></label>
+            <input type="number" id="salary_annual_p90" data-help-key="salary_annual_p50" value="72000" min="0" step="1000">
           </div>
         </div>
       </div>
@@ -625,21 +1068,21 @@
     <!-- 3. CUSTO DO AGENTE -->
     <div class="section">
       <div class="section-header">
-        <div class="section-icon icon-blue">ðŸ¤–</div>
+        <div class="section-icon icon-blue">🤖</div>
         <div>
           <div class="section-title">Custo do Agente de IA</div>
-          <div class="section-subtitle">Quanto custa rodar a automaÃ§Ã£o uma vez?</div>
+          <div class="section-subtitle">Quanto custa rodar a automação uma vez?</div>
         </div>
       </div>
       <div class="field-grid cols-2">
         <div class="field">
           <label>Custo por tarefa <span class="badge badge-p50">p50</span></label>
-          <input type="number" id="agent_cost_p50" value="1.50" min="0" step="0.01">
-          <span class="hint">BRL por execuÃ§Ã£o â€” pode vir do fornecedor ou estimativa de tokens.</span>
+          <input type="number" id="agent_cost_p50" data-help-key="agent_cost_p50" value="1.50" min="0" step="0.01">
+          <span class="hint">BRL por execução — pode vir do fornecedor ou estimativa de tokens.</span>
         </div>
         <div class="field">
           <label>Fonte do dado</label>
-          <select id="agent_source">
+          <select id="agent_source" data-help-key="agent_source">
             <option value="estimated" selected>Estimativa</option>
             <option value="measured">Medido (piloto)</option>
             <option value="unknown">Desconhecido</option>
@@ -649,15 +1092,15 @@
 
       <div class="standard-section" id="agent-range">
         <div class="divider" style="margin:18px 0 14px"></div>
-        <div class="triplet-label">Faixa de custo do agente <span class="badge badge-opt">PadrÃ£o+</span></div>
+        <div class="triplet-label">Faixa de custo do agente <span class="badge badge-opt">Padrão+</span></div>
         <div class="field-grid cols-2">
           <div class="field">
-            <label>MÃ­nimo <span class="badge badge-p10">p10</span></label>
-            <input type="number" id="agent_cost_p10" value="0.80" min="0" step="0.01">
+            <label>Mínimo <span class="badge badge-p10">p10</span></label>
+            <input type="number" id="agent_cost_p10" data-help-key="agent_cost_p50" value="0.80" min="0" step="0.01">
           </div>
           <div class="field">
-            <label>MÃ¡ximo <span class="badge badge-p90">p90</span></label>
-            <input type="number" id="agent_cost_p90" value="3.00" min="0" step="0.01">
+            <label>Máximo <span class="badge badge-p90">p90</span></label>
+            <input type="number" id="agent_cost_p90" data-help-key="agent_cost_p50" value="3.00" min="0" step="0.01">
           </div>
         </div>
       </div>
@@ -666,22 +1109,22 @@
     <!-- 4. ERROS OBSERVADOS -->
     <div class="section">
       <div class="section-header">
-        <div class="section-icon icon-red">ðŸŽ¯</div>
+        <div class="section-icon icon-red">🎯</div>
         <div>
           <div class="section-title">Taxa de Erro Observada</div>
-          <div class="section-subtitle">Quantos erros em quantos testes? (Bayesiano automÃ¡tico)</div>
+          <div class="section-subtitle">Quantos erros em quantos testes? (Bayesiano automático)</div>
         </div>
       </div>
       <div class="error-obs-card">
         <div class="field-grid cols-2">
           <div class="field">
             <label>Erros observados</label>
-            <input type="number" id="errors_observed" value="4" min="0" step="1">
-            <span class="hint">NÃºmero de decisÃµes erradas no piloto ou testes de QA.</span>
+            <input type="number" id="errors_observed" data-help-key="errors_observed" value="4" min="0" step="1">
+            <span class="hint">Número de decisões erradas no piloto ou testes de QA.</span>
           </div>
           <div class="field">
             <label>Tamanho da amostra</label>
-            <input type="number" id="sample_size" value="40" min="1" step="1">
+            <input type="number" id="sample_size" data-help-key="sample_size" value="40" min="1" step="1">
             <span class="hint">Total de casos testados. Mais amostra = menor incerteza.</span>
           </div>
         </div>
@@ -695,12 +1138,12 @@
             <div class="lbl">posterior Bayes</div>
           </div>
           <div class="error-stat">
-            <div class="val" id="err-std">Â±4.7%</div>
-            <div class="lbl">incerteza (Ïƒ)</div>
+            <div class="val" id="err-std">±4.7%</div>
+            <div class="lbl">incerteza (σ)</div>
           </div>
           <div class="error-stat">
             <div class="val" id="err-confidence" style="font-size:0.85rem">Baixa</div>
-            <div class="lbl">confianÃ§a</div>
+            <div class="lbl">confiança</div>
           </div>
         </div>
       </div>
@@ -709,7 +1152,7 @@
     <!-- 5. CUSTO DE FALHA -->
     <div class="section">
       <div class="section-header">
-        <div class="section-icon icon-amber">ðŸ’¸</div>
+        <div class="section-icon icon-amber">💸</div>
         <div>
           <div class="section-title">Custo de Falha</div>
           <div class="section-subtitle">Quando o agente erra, quanto custa reparar?</div>
@@ -718,18 +1161,18 @@
       <div class="field-grid cols-3">
         <div class="field">
           <label>Otimista <span class="badge badge-p10">p10</span></label>
-          <input type="number" id="failure_loss_p10" value="50" min="0" step="10">
-          <span class="hint">Melhor caso â€” erro leve.</span>
+          <input type="number" id="failure_loss_p10" data-help-key="failure_loss_p50" value="50" min="0" step="10">
+          <span class="hint">Melhor caso — erro leve.</span>
         </div>
         <div class="field">
           <label>Central <span class="badge badge-p50">p50</span></label>
-          <input type="number" id="failure_loss_p50" value="200" min="0" step="10">
+          <input type="number" id="failure_loss_p50" data-help-key="failure_loss_p50" value="200" min="0" step="10">
           <span class="hint">Sua melhor estimativa.</span>
         </div>
         <div class="field">
           <label>Pessimista <span class="badge badge-p90">p90</span></label>
-          <input type="number" id="failure_loss_p90" value="800" min="0" step="10">
-          <span class="hint">Pior caso razoÃ¡vel.</span>
+          <input type="number" id="failure_loss_p90" data-help-key="failure_loss_p50" value="800" min="0" step="10">
+          <span class="hint">Pior caso razoável.</span>
         </div>
       </div>
 
@@ -738,8 +1181,8 @@
         <div class="field-grid cols-2">
           <div class="field">
             <label>Quanto do dano pode ser corrigido? <span class="badge badge-p50">p50</span></label>
-            <input type="number" id="reversibility_p50" value="0.70" min="0" max="1" step="0.05">
-            <span class="hint">0 = irrecuperÃ¡vel, 1 = totalmente corrigÃ­vel. Ex: roteamento errado â†’ 0.70</span>
+            <input type="number" id="reversibility_p50" data-help-key="reversibility_p50" value="0.70" min="0" max="1" step="0.05">
+            <span class="hint">0 = irrecuperável, 1 = totalmente corrigível. Ex: roteamento errado → 0.70</span>
           </div>
         </div>
       </div>
@@ -748,22 +1191,22 @@
     <!-- 6. VOLUME -->
     <div class="section">
       <div class="section-header">
-        <div class="section-icon icon-sage">ðŸ“¦</div>
+        <div class="section-icon icon-sage">📦</div>
         <div>
-          <div class="section-title">Volume e RevisÃ£o Humana</div>
-          <div class="section-subtitle">Quantas tarefas por mÃªs? Quantas precisam de revisÃ£o?</div>
+          <div class="section-title">Volume e Revisão Humana</div>
+          <div class="section-subtitle">Quantas tarefas por mês? Quantas precisam de revisão?</div>
         </div>
       </div>
       <div class="field-grid cols-2">
         <div class="field">
           <label>Volume mensal</label>
-          <input type="number" id="monthly_volume" value="5000" min="1" step="100">
-          <span class="hint">Total de tarefas que seriam automatizadas por mÃªs.</span>
+          <input type="number" id="monthly_volume" data-help-key="monthly_volume" value="5000" min="1" step="100">
+          <span class="hint">Total de tarefas que seriam automatizadas por mês.</span>
         </div>
         <div class="field">
-          <label>% revisÃ£o humana <span class="badge badge-p50">p50</span></label>
-          <input type="number" id="pct_requiring_review_p50" value="0.20" min="0" max="1" step="0.05">
-          <span class="hint">FraÃ§Ã£o das tarefas que precisam validaÃ§Ã£o humana posterior.</span>
+          <label>% revisão humana <span class="badge badge-p50">p50</span></label>
+          <input type="number" id="pct_requiring_review_p50" data-help-key="pct_requiring_review_p50" value="0.20" min="0" max="1" step="0.05">
+          <span class="hint">Fração das tarefas que precisam validação humana posterior.</span>
         </div>
       </div>
 
@@ -771,17 +1214,17 @@
         <div class="divider" style="margin:18px 0 14px"></div>
         <div class="field-grid cols-3">
           <div class="field">
-            <label>Minutos de revisÃ£o/tarefa</label>
-            <input type="number" id="review_minutes_per_task" value="5" min="0" step="0.5">
+            <label>Minutos de revisão/tarefa</label>
+            <input type="number" id="review_minutes_per_task" data-help-key="review_minutes_per_task" value="5" min="0" step="0.5">
           </div>
           <div class="field">
-            <label>Capacidade revisÃ£o/mÃªs <span class="badge badge-opt">opt</span></label>
-            <input type="number" id="review_capacity_monthly" value="1500" min="0" step="100">
+            <label>Capacidade revisão/mês <span class="badge badge-opt">opt</span></label>
+            <input type="number" id="review_capacity_monthly" data-help-key="review_capacity_monthly" value="1500" min="0" step="100">
             <span class="hint">Deixe 0 para ilimitado.</span>
           </div>
           <div class="field">
             <label>Custo espera/tarefa (BRL)</label>
-            <input type="number" id="waiting_cost_per_task" value="8" min="0" step="1">
+            <input type="number" id="waiting_cost_per_task" data-help-key="waiting_cost_per_task" value="8" min="0" step="1">
           </div>
         </div>
       </div>
@@ -791,26 +1234,26 @@
     <div class="advanced-section" id="erlang-section">
       <div class="section">
         <div class="section-header">
-          <div class="section-icon icon-blue">ðŸ“¡</div>
+          <div class="section-icon icon-blue">📡</div>
           <div>
-            <div class="section-title">Erlang C â€” Fila de RevisÃ£o Real</div>
-            <div class="section-subtitle">ParÃ¢metros M/M/c para custo de gargalo preciso</div>
+            <div class="section-title">Erlang C — Fila de Revisão Real</div>
+            <div class="section-subtitle">Parâmetros M/M/c para custo de gargalo preciso</div>
           </div>
         </div>
         <div class="field-grid cols-3">
           <div class="field">
-            <label>Î» â€” chegadas/hora</label>
-            <input type="number" id="erlang_arrival_rate" value="25" min="0.1" step="0.1">
-            <span class="hint">Taxa de chegada de revisÃµes na fila.</span>
+            <label>λ — chegadas/hora</label>
+            <input type="number" id="erlang_arrival_rate" data-help-key="erlang_arrival_rate" value="25" min="0.1" step="0.1">
+            <span class="hint">Taxa de chegada de revisões na fila.</span>
           </div>
           <div class="field">
-            <label>Î¼ â€” serviÃ§o/hora/revisor</label>
-            <input type="number" id="erlang_service_rate" value="4" min="0.1" step="0.1">
+            <label>μ — serviço/hora/revisor</label>
+            <input type="number" id="erlang_service_rate" data-help-key="erlang_service_rate" value="4" min="0.1" step="0.1">
             <span class="hint">Casos que um revisor processa por hora.</span>
           </div>
           <div class="field">
-            <label>c â€” revisores disponÃ­veis</label>
-            <input type="number" id="erlang_n_servers" value="8" min="1" step="1">
+            <label>c — revisores disponíveis</label>
+            <input type="number" id="erlang_n_servers" data-help-key="erlang_n_servers" value="8" min="1" step="1">
           </div>
         </div>
       </div>
@@ -818,14 +1261,21 @@
 
   </div><!-- /form-area -->
 
-  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â• RESULTS â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <!-- ══════════════ RESULTS ══════════════ -->
   <div class="result-panel">
-    <div class="result-title">ðŸ“Š Resultado em tempo real</div>
+    <div class="result-title">📊 Resultado em tempo real <span class="result-mode-tag" id="result-mode-tag">Rapido</span></div>
 
     <!-- IAR GAUGE -->
     <div class="iar-gauge">
-      <div class="iar-label">IAR â€” Ãndice de Autonomia ResponsÃ¡vel</div>
-      <div class="iar-value neutral" id="iar-display">â€”</div>
+      <div class="iar-label">IAR — Índice de Autonomia Responsável</div>
+      <svg class="iar-meter" viewBox="0 0 140 82" aria-hidden="true">
+        <path class="iar-meter-track" d="M 18 70 A 52 52 0 0 1 122 70"></path>
+        <path class="iar-meter-fill s2" id="iar-gauge-fill" d="M 18 70 A 52 52 0 0 1 122 70"></path>
+        <line class="iar-meter-veto" id="iar-veto-left" x1="55" y1="38" x2="85" y2="62" style="display:none"></line>
+        <line class="iar-meter-veto" id="iar-veto-right" x1="85" y1="38" x2="55" y2="62" style="display:none"></line>
+      </svg>
+      <div class="iar-value neutral" id="iar-display">—</div>
+      <div class="iar-raw" id="iar-raw">IAR real —</div>
       <div class="iar-sub" id="iar-sub">Preencha os campos para calcular</div>
       <div id="decision-badge"></div>
       <div id="worker-type-indicator"></div>
@@ -833,30 +1283,30 @@
 
     <!-- COMPONENTS -->
     <div class="components">
-      <div class="comp-title">DecomposiÃ§Ã£o por tarefa</div>
+      <div class="comp-title">Decomposição por tarefa</div>
       <div class="comp-row">
-        <span class="comp-name">CHE_t â€” Custo Humano</span>
-        <span class="comp-val human" id="che-val">â€”</span>
+        <span class="comp-name">CHE_t — Custo Humano</span>
+        <span class="comp-val human" id="che-val">—</span>
       </div>
       <div class="comp-row">
-        <span class="comp-name">CA_t â€” Custo do Agente</span>
-        <span class="comp-val cost" id="ca-val">â€”</span>
+        <span class="comp-name">CA_t — Custo do Agente</span>
+        <span class="comp-val cost" id="ca-val">—</span>
       </div>
       <div class="comp-row">
-        <span class="comp-name">CV_t â€” Custo de ValidaÃ§Ã£o</span>
-        <span class="comp-val cost" id="cv-val">â€”</span>
+        <span class="comp-name">CV_t — Custo de Validação</span>
+        <span class="comp-val cost" id="cv-val">—</span>
       </div>
       <div class="comp-row">
-        <span class="comp-name">CFE_t â€” Custo de Falha Esp.</span>
-        <span class="comp-val cost" id="cfe-val">â€”</span>
+        <span class="comp-name">CFE_t — Custo de Falha Esp.</span>
+        <span class="comp-val cost" id="cfe-val">—</span>
       </div>
       <div class="comp-row">
-        <span class="comp-name">CG_t â€” Custo de Gargalo</span>
-        <span class="comp-val cost" id="cg-val">â€”</span>
+        <span class="comp-name">CG_t — Custo de Gargalo</span>
+        <span class="comp-val cost" id="cg-val">—</span>
       </div>
       <div class="comp-row" style="border-bottom:none;margin-top:4px">
         <span style="color:rgba(245,242,236,0.5);font-size:0.75rem">Denominador total</span>
-        <span class="comp-val" style="color:rgba(245,242,236,0.6)" id="denom-val">â€”</span>
+        <span class="comp-val" style="color:rgba(245,242,236,0.6)" id="denom-val">—</span>
       </div>
     </div>
 
@@ -870,31 +1320,41 @@
     <div class="components" id="monthly-impact" style="display:none">
       <div class="comp-title" style="margin-top:16px">Impacto mensal</div>
       <div class="comp-row">
-        <span class="comp-name">Economia potencial/mÃªs</span>
-        <span class="comp-val human" id="monthly-save">â€”</span>
+        <span class="comp-name">Economia potencial/mês</span>
+        <span class="comp-val human" id="monthly-save">—</span>
       </div>
       <div class="comp-row">
         <span class="comp-name">Custo mensal do agente</span>
-        <span class="comp-val cost" id="monthly-agent">â€”</span>
+        <span class="comp-val cost" id="monthly-agent">—</span>
       </div>
     </div>
 
     <!-- YAML PREVIEW -->
     <div class="yaml-preview" id="yaml-preview">
       <div class="yaml-header">
-        <span>YAML â€” copiar para rave_v2.py</span>
-        <button class="yaml-copy">ðŸ“‹ copiar</button>
+        <span>YAML — copiar para rave_v2.py</span>
+        <button class="yaml-copy">📋 copiar</button>
       </div>
       <div class="yaml-body" id="yaml-body">...</div>
     </div>
 
     <div class="cta-row">
-      <button class="cta-btn cta-secondary">â†º Limpar formulÃ¡rio</button>
+      <button class="cta-btn cta-secondary">↺ Limpar formulário</button>
     </div>
   </div><!-- /result-panel -->
 </div><!-- /layout -->
 
-<script type="module" src="./src/main.js"></script>`r`n</body>
+<footer class="site-footer">
+  <div class="site-footer-card">
+    RAVE — Rational Automation Value Evaluator é um framework autoral de Patrícia Tautz. Cópia, redistribuição, adaptação ou modificação deste material dependem de autorização prévia da autora.
+  </div>
+</footer>
+
+<div class="context-tooltip" id="context-tooltip" role="status" aria-live="polite" aria-hidden="true">
+  <div class="context-tooltip-title" id="context-tooltip-title"></div>
+  <div class="context-tooltip-body" id="context-tooltip-body"></div>
+</div>
+
+<script defer src="./app.bundle.js"></script>
+</body>
 </html>
-
-

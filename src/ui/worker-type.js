@@ -1,10 +1,10 @@
 const WORKER_NOTES = {
   employee: {
     icon: 'Aviso',
-    title: 'Salario bruto anual',
+    title: 'Salário bruto anual',
     hint: 'BRL/ano - estimativa central. Com encargos CLT, custo real ≈ 2x esse valor.',
     message:
-      'Encargos aplicados (BR: x2.0 - FGTS, 13o, ferias, INSS). Informe apenas o salario bruto.'
+      'Encargos aplicados (BR: x2.0 - FGTS, 13º, férias, INSS). Informe apenas o salário bruto.'
   },
   contractor: {
     icon: 'OK',
@@ -40,7 +40,9 @@ export function applyWorkerType(root, state, workerType) {
   state.workerType = workerType;
 
   root.querySelectorAll('.worker-btn').forEach((button) => {
-    button.classList.toggle('active', button.classList.contains(workerType));
+    const isActive = button.classList.contains(workerType);
+    button.classList.toggle('active', isActive);
+    button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
   });
 
   const noteData = WORKER_NOTES[workerType] ?? WORKER_NOTES.employee;
@@ -50,7 +52,12 @@ export function applyWorkerType(root, state, workerType) {
 
   if (note) {
     note.className = `worker-note ${workerType}`;
-    note.innerHTML = `<span>${noteData.icon}</span><span>${noteData.message}</span>`;
+    note.replaceChildren();
+    const icon = root.createElement('span');
+    icon.textContent = noteData.icon;
+    const message = root.createElement('span');
+    message.textContent = noteData.message;
+    note.append(icon, message);
   }
 
   if (salaryLabel) {
