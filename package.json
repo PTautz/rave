@@ -1,0 +1,28 @@
+{
+  "name": "rave-wizard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Calculadora interativa do framework RAVE (Rational Automation Value Evaluator).",
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "dev": "vite",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "test": "vitest run --passWithNoTests",
+    "test:watch": "vitest --passWithNoTests"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^3.2.4",
+    "eslint": "^9.39.1",
+    "globals": "^16.4.0",
+    "happy-dom": "^20.0.8",
+    "prettier": "^3.6.2",
+    "vite": "^7.1.12",
+    "vitest": "^3.2.4"
+  }
+}
