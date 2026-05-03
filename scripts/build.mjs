@@ -9,3 +9,4 @@ if (!existsSync(distDir)) {
 }
 
 cpSync(resolve(rootDir, 'index.html'), resolve(distDir, 'index.html'));
+cpSync(resolve(rootDir, 'src'), resolve(distDir, 'src'), { recursive: true });
