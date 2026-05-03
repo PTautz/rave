@@ -10,8 +10,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "test": "vitest run --passWithNoTests",
-    "test:watch": "vitest --passWithNoTests"
+    "test": "node ./node_modules/vitest/vitest.mjs run --environment=node --pool=vmThreads tests",
+    "test:watch": "node ./node_modules/vitest/vitest.mjs --environment=node --pool=vmThreads tests"
   },
   "engines": {
     "node": ">=20"
