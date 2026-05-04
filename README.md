@@ -121,6 +121,20 @@ dist/            saída estática para publicação
 - Prettier
 - esbuild
 
+## Sobre as linguagens deste repositório
+
+O GitHub pode destacar principalmente `JavaScript` e `HTML` neste repositório porque a versão publicada aqui prioriza a interface web interativa e sua camada de cálculo em frontend.
+
+Isso não significa que o framework RAVE não tenha relação com Python. A formulação prática do projeto também foi desenvolvida e validada com materiais de referência em Python, especialmente:
+
+- `Documents/rave 2.0/rave_v2.py`
+- arquivos de entrada `.yaml` usados no protótipo original
+
+Em outras palavras:
+
+- este repositório publicado enfatiza a implementação web em `HTML`, `CSS` e `JavaScript`
+- a origem conceitual e parte do protótipo de referência do RAVE também passam por uma base anterior em `Python`
+
 ## Como rodar localmente
 
 Pré-requisitos:
